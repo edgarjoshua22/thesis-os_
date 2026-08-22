@@ -1,0 +1,35 @@
+{
+  "name": "thesis-os",
+  "owner": {
+    "name": "Edgar Joshua D. Hernandez",
+    "url": "https://github.com/edgarjoshua22"
+  },
+  "metadata": {
+    "description": "An agentic operating system for writing, reviewing, and defending a thesis.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "thesis-os",
+      "source": "./",
+      "description": "Standing examination panel, formatting enforcer, citation verifier, statistics referee, and defense coach for your thesis. Built from a real, successfully defended undergraduate engineering thesis.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Edgar Joshua D. Hernandez"
+      },
+      "homepage": "https://github.com/edgarjoshua22/thesis-os_",
+      "license": "MIT",
+      "keywords": [
+        "thesis",
+        "dissertation",
+        "academic-writing",
+        "peer-review",
+        "defense",
+        "apa",
+        "ieee",
+        "research"
+      ],
+      "category": "research"
+    }
+  ]
+}

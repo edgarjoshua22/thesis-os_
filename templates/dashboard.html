@@ -1,0 +1,410 @@
+<!doctype html>
+<!--
+  THESIS OS DASHBOARD — template
+
+  Build step: replace the string __THESIS_DATA__ below with a JSON object matching the
+  shape documented in DATA SHAPE at the bottom of this file. Everything else is static.
+
+  Publishing as an Artifact: strip the <!doctype>, <html>, <head>, and <body> tags and
+  publish the <style> block plus the body content only — the Artifact runtime supplies
+  the page skeleton. Keep the <title>.
+
+  Delivering as a local file: leave this document exactly as it is.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<title>Thesis Control Panel</title>
+<style>
+  :root{
+    --paper:#f6f6f3; --panel:#ffffff; --ink:#15181e; --muted:#5d636e; --line:#e3e3de;
+    --accent:#25406b; --accent-soft:#eef1f7;
+    --ok:#1e6c48; --okbg:#e6f2ec;
+    --crit:#a62b20; --critbg:#fbeae8;
+    --maj:#8a5500; --majbg:#fbf0dd;
+    --min:#4c5563; --minbg:#edeff2;
+    --note:#25406b; --notebg:#eaeef6;
+    --shadow:0 1px 1px rgba(20,24,32,.04),0 6px 20px rgba(20,24,32,.05);
+    --radius:12px;
+    --serif:"Newsreader",Georgia,"Times New Roman",serif;
+    --sans:"IBM Plex Sans",ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#121419; --panel:#191c22; --ink:#e7e9ee; --muted:#949bab; --line:#2a2e37;
+      --accent:#93b2e0; --accent-soft:#1a2130;
+      --ok:#5fc492; --okbg:#12271d;
+      --crit:#f2887c; --critbg:#2a1614;
+      --maj:#e0a860; --majbg:#291e10;
+      --min:#a3adbd; --minbg:#1d2128;
+      --note:#93b2e0; --notebg:#161e2b;
+      --shadow:0 1px 1px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.28);
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#121419; --panel:#191c22; --ink:#e7e9ee; --muted:#949bab; --line:#2a2e37;
+    --accent:#93b2e0; --accent-soft:#1a2130;
+    --ok:#5fc492; --okbg:#12271d;
+    --crit:#f2887c; --critbg:#2a1614;
+    --maj:#e0a860; --majbg:#291e10;
+    --min:#a3adbd; --minbg:#1d2128;
+    --note:#93b2e0; --notebg:#161e2b;
+    --shadow:0 1px 1px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font:16px/1.58 var(--sans); -webkit-font-smoothing:antialiased;
+    font-variant-numeric:tabular-nums;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+  header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+  h1{font:500 1.5rem/1.2 var(--serif);margin:0;letter-spacing:-.005em;text-wrap:balance}
+  .sub{color:var(--muted);font-size:.9rem;margin:2px 0 22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+  .card h2{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 16px;font-weight:600}
+
+  /* gate */
+  .gate{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+  .verdict{font:500 2.35rem/1.05 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+  .verdict.pass{color:var(--ok)} .verdict.fail{color:var(--crit)}
+  .verdict-note{color:var(--muted);font-size:.93rem;max-width:52ch;margin:10px 0 0}
+  ul.checks{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+  ul.checks li{display:flex;gap:10px;align-items:flex-start;font-size:.93rem}
+  .mark{flex:0 0 auto;width:1.35em;height:1.35em;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:700;margin-top:.1em}
+  .mark.y{background:var(--okbg);color:var(--ok)} .mark.n{background:var(--critbg);color:var(--crit)}
+  .checks .det{color:var(--muted)}
+
+  /* phases */
+  ol.phases{list-style:none;padding:0;margin:0;display:grid;gap:2px}
+  ol.phases li{display:grid;grid-template-columns:2.1rem 1fr;gap:12px;padding:10px 12px;border-radius:10px;align-items:start}
+  ol.phases li.now{background:var(--accent-soft);outline:1px solid var(--line)}
+  ol.phases li.done .num{background:var(--okbg);color:var(--ok)}
+  ol.phases li.now .num{background:var(--accent);color:#fff}
+  .num{width:1.7rem;height:1.7rem;border-radius:7px;display:grid;place-items:center;background:var(--minbg);color:var(--muted);font:600 .75rem/1 var(--mono)}
+  .pname{font-weight:600;font-size:.95rem}
+  .pdesc{color:var(--muted);font-size:.87rem}
+
+  /* counters */
+  .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .count{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .count b{display:block;font:500 1.75rem/1.05 var(--serif);letter-spacing:-.01em}
+  .count span{font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:block;margin-top:3px}
+  .count.c-crit b{color:var(--crit)} .count.c-maj b{color:var(--maj)} .count.c-min b{color:var(--min)}
+
+  /* tables */
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:640px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.67rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:none}
+  .pill{display:inline-block;padding:2px 8px;border-radius:4px;font:600 .67rem/1.6 var(--sans);letter-spacing:.08em;white-space:nowrap;text-transform:uppercase}
+  .p-CRITICAL{background:var(--critbg);color:var(--crit)}
+  .p-MAJOR{background:var(--majbg);color:var(--maj)}
+  .p-MINOR{background:var(--minbg);color:var(--min)}
+  .p-NOTE{background:var(--notebg);color:var(--note)}
+  .q{color:var(--muted);font:italic 400 .85rem/1.5 var(--serif);display:block;margin-top:4px}
+  .age{font-family:var(--mono);font-size:.82rem}
+  .age.old{color:var(--crit);font-weight:700}
+
+  /* severity stripe — state in form, not colour alone */
+  tbody tr td:first-child{font-family:var(--mono);font-size:.8rem;border-left:3px solid transparent;padding-left:8px}
+  tr.s-CRITICAL td:first-child{border-left-color:var(--crit)}
+  tr.s-MAJOR td:first-child{border-left-color:var(--maj)}
+  tr.s-MINOR td:first-child{border-left-color:var(--min)}
+  tr.s-NOTE td:first-child{border-left-color:var(--note)}
+  tr.done td{opacity:.62}
+  button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+  /* filters */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .filters button{font:inherit;font-size:.82rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+  .filters button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+  /* convergence */
+  .conv{display:flex;gap:10px;align-items:flex-end;height:96px;padding-top:6px}
+  .bar{flex:1;min-width:22px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+  .bar i{display:block;width:100%;background:var(--crit);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+  .bar i.zero{background:var(--ok)}
+  .bar small{color:var(--muted);font:.7rem/1 var(--mono)}
+  .conv-note{margin-top:12px;font-size:.9rem}
+
+  /* actions */
+  .action{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+  .action .why{color:var(--muted);font-size:.88rem;margin:0 0 10px}
+  .cmdrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  code.cmd{font:.85rem/1.4 var(--mono);background:var(--minbg);color:var(--ink);padding:6px 10px;border-radius:8px;flex:1;min-width:200px;overflow-x:auto;white-space:nowrap}
+  button.copy{font:inherit;font-size:.8rem;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+  button.copy:hover{border-color:var(--accent);color:var(--accent)}
+  .cost{font-size:.75rem;color:var(--muted);margin-top:9px;font-family:var(--mono)}
+
+  select{font:inherit;font-size:.9rem;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;max-width:420px}
+  .profmeta{color:var(--muted);font-size:.86rem;margin:10px 0 12px}
+  .empty{color:var(--muted);font-size:.9rem;font-style:italic}
+  .banner{border-left:2px solid var(--accent);padding:11px 15px;background:var(--accent-soft);border-radius:0 10px 10px 0;font-size:.89rem;margin-bottom:18px}
+  footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:28px}
+  @media (max-width:560px){ .verdict{font-size:1.5rem} .wrap{padding:20px 14px 60px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1 id="title">Thesis Control Panel</h1>
+    <div class="sub" id="stamp"></div>
+  </header>
+  <p class="sub" id="ident"></p>
+
+  <div class="banner">
+    This page shows your thesis; it cannot run anything itself. Copy a command and paste it
+    into your Claude session &mdash; or just say what you want in plain words, which reaches
+    the same place.<span id="demoNote"></span>
+  </div>
+
+  <section class="card">
+    <h2>Defense readiness</h2>
+    <div class="gate">
+      <div>
+        <div class="verdict" id="verdict">&mdash;</div>
+        <p class="verdict-note" id="verdictNote"></p>
+      </div>
+    </div>
+    <ul class="checks" id="checks"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Where you are</h2>
+    <ol class="phases" id="phases"></ol>
+  </section>
+
+  <section class="card">
+    <h2>What to do next</h2>
+    <div id="actions"></div>
+  </section>
+
+  <section class="card">
+    <h2>Only you can fix these</h2>
+    <p class="sub" style="margin:-8px 0 12px">These need data, a decision, or something only you can do. They are the items that go missing, so their age is shown in review cycles.</p>
+    <div class="scroll"><table id="authorTable"><thead><tr><th>ID</th><th>Age</th><th>Location</th><th>What is needed</th></tr></thead><tbody></tbody></table></div>
+    <p class="empty" id="authorEmpty" hidden>Nothing waiting on you.</p>
+  </section>
+
+  <section class="card">
+    <h2>Findings</h2>
+    <div class="counts" id="counts"></div>
+    <div class="filters" id="filters" style="margin-top:14px"></div>
+    <div class="scroll"><table id="findTable"><thead><tr><th>ID</th><th>Sev</th><th>Seat</th><th>Location</th><th>Finding</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    <p class="empty" id="findEmpty" hidden>No findings recorded yet. Run a council review.</p>
+  </section>
+
+  <section class="card">
+    <h2>Is it getting better</h2>
+    <div class="conv" id="conv"></div>
+    <p class="conv-note" id="convNote"></p>
+  </section>
+
+  <section class="card">
+    <h2>Formatting rules in force</h2>
+    <select id="profiles" aria-label="School profile"></select>
+    <p class="profmeta" id="profmeta"></p>
+    <div class="cmdrow">
+      <code class="cmd" id="profcmd">/thesis-init --profile</code>
+      <button class="copy" data-for="profcmd">Copy</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Your directives</h2>
+    <p class="sub" style="margin:-8px 0 12px">Decisions you have recorded. These outrank council findings.</p>
+    <div id="directives"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const DATA = __THESIS_DATA__;
+
+const PHASES = [
+  ["Intake","Pick a topic and title, settle proposal or full study, choose your formatting rules."],
+  ["Literature","Understand your own field before writing about it. Build a verified source list."],
+  ["Drafting","Write sections from your own material and verified sources."],
+  ["Data","Check what your data can actually support, before the results chapter exists."],
+  ["Review","The council reads your manuscript from ten independent angles."],
+  ["Fixes","Findings get applied; the ones only you can do come back to you."],
+  ["Assembly","Front matter, formatting, and the full document built to your school's rules."],
+  ["Defense","Deck, script, timing, rehearsed questions, and a mock panel that pushes back."]
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* header */
+if (DATA.demo) { document.getElementById("demoNote").textContent =
+  "  This is a worked example populated with a real thesis's review history, not your own." }
+
+$("#title").textContent = DATA.title || "Thesis Control Panel";
+$("#stamp").textContent = "Generated " + (DATA.generated || "—");
+$("#ident").textContent = [DATA.author, DATA.degree, DATA.institution, DATA.document_type, DATA.version && ("version " + DATA.version)].filter(Boolean).join("  ·  ");
+$("#foot").textContent = "Thesis OS · rebuilt by /status after every review";
+
+/* gate */
+const checks = DATA.gate || [];
+const passed = checks.filter(c => c.pass).length;
+const allPass = checks.length > 0 && passed === checks.length;
+const v = $("#verdict");
+v.textContent = allPass ? "Ready to defend" : "Not ready yet";
+v.className = "verdict " + (allPass ? "pass" : "fail");
+$("#verdictNote").textContent = allPass
+  ? "Every readiness condition is met. Nothing here is blocking you."
+  : passed + " of " + checks.length + " conditions met. The unmet ones are listed below with what each needs.";
+$("#checks").innerHTML = checks.map(c =>
+  '<li><span class="mark ' + (c.pass ? "y" : "n") + '">' + (c.pass ? "✓" : "✕") + '</span>' +
+  '<span><strong>' + esc(c.label) + '</strong>' + (c.detail ? ' <span class="det">— ' + esc(c.detail) + '</span>' : '') + '</span></li>'
+).join("");
+
+/* phases */
+const pi = Math.max(0, Math.min(PHASES.length - 1, (DATA.phase_index != null ? DATA.phase_index : 0)));
+$("#phases").innerHTML = PHASES.map((p, i) =>
+  '<li class="' + (i < pi ? "done" : i === pi ? "now" : "") + '">' +
+  '<span class="num">' + (i < pi ? "✓" : i + 1) + '</span>' +
+  '<span><span class="pname">' + esc(p[0]) + (i === pi ? " — you are here" : "") + '</span>' +
+  '<span class="pdesc">' + esc(p[1]) + '</span></span></li>'
+).join("");
+
+/* next actions */
+$("#actions").innerHTML = (DATA.next_actions || []).map((a, i) =>
+  '<div class="action"><p class="why"><strong>' + esc(a.label) + '</strong> — ' + esc(a.why) + '</p>' +
+  '<div class="cmdrow"><code class="cmd" id="cmd' + i + '">' + esc(a.command) + '</code>' +
+  '<button class="copy" data-for="cmd' + i + '">Copy</button></div>' +
+  (a.cost ? '<p class="cost">' + esc(a.cost) + '</p>' : '') + '</div>'
+).join("") || '<p class="empty">Nothing queued.</p>';
+
+/* author queue */
+const aq = DATA.author_actions || [];
+const atb = $("#authorTable").querySelector("tbody");
+if (!aq.length) { $("#authorTable").hidden = true; $("#authorEmpty").hidden = false; }
+atb.innerHTML = aq.map(f =>
+  '<tr><td>' + esc(f.id) + '</td>' +
+  '<td class="age' + (f.age_cycles >= 2 ? " old" : "") + '">' + esc(f.age_cycles) + (f.age_cycles === 1 ? " cycle" : " cycles") + '</td>' +
+  '<td>' + esc(f.location) + '</td>' +
+  '<td>' + esc(f.action) + (f.quote ? '<span class="q">“' + esc(f.quote) + '”</span>' : '') + '</td></tr>'
+).join("");
+
+/* findings */
+const all = DATA.findings || [];
+const live = f => f.status === "open" || f.status === "author-action" || f.status === "regressed";
+const counts = [["CRITICAL","c-crit"],["MAJOR","c-maj"],["MINOR","c-min"]];
+$("#counts").innerHTML = counts.map(([s, c]) =>
+  '<div class="count ' + c + '"><b>' + all.filter(f => f.severity === s && live(f)).length + '</b><span>' + s.toLowerCase() + ' open</span></div>'
+).join("") + '<div class="count"><b>' + all.filter(f => f.status === "fixed").length + '</b><span>fixed</span></div>' +
+   '<div class="count"><b>' + all.filter(f => f.status === "superseded").length + '</b><span>superseded</span></div>';
+
+const FILTERS = [["live","Open"],["CRITICAL","Critical"],["MAJOR","Major"],["MINOR","Minor"],["fixed","Fixed"],["all","All"]];
+let active = "live";
+$("#filters").innerHTML = FILTERS.map(([k, l]) =>
+  '<button data-k="' + k + '" aria-pressed="' + (k === active) + '">' + l + '</button>').join("");
+
+function renderFindings(){
+  const rows = all.filter(f =>
+    active === "all" ? true :
+    active === "live" ? live(f) :
+    active === "fixed" ? f.status === "fixed" :
+    f.severity === active && live(f));
+  const tb = $("#findTable").querySelector("tbody");
+  $("#findTable").hidden = rows.length === 0;
+  $("#findEmpty").hidden = rows.length !== 0;
+  const order = {CRITICAL:0, MAJOR:1, MINOR:2, NOTE:3};
+  rows.sort((a, b) => (order[a.severity] - order[b.severity]) || String(a.id).localeCompare(String(b.id)));
+  tb.innerHTML = rows.map(f =>
+    '<tr class="s-' + esc(f.severity) + (f.status === "fixed" || f.status === "superseded" ? " done" : "") + '"><td>' + esc(f.id) + '</td>' +
+    '<td><span class="pill p-' + esc(f.severity) + '">' + esc(f.severity) + '</span></td>' +
+    '<td>' + esc(f.seat) + '</td><td>' + esc(f.location) + '</td>' +
+    '<td>' + esc(f.finding) + (f.quote ? '<span class="q">“' + esc(f.quote) + '”</span>' : '') + '</td>' +
+    '<td>' + esc(f.status) + '</td></tr>').join("");
+}
+$("#filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  active = b.dataset.k;
+  [...$("#filters").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderFindings();
+});
+renderFindings();
+
+/* convergence */
+const series = DATA.convergence || [];
+const peak = Math.max(1, ...series.map(s => s.new_critical));
+$("#conv").innerHTML = series.length ? series.map(s =>
+  '<div class="bar"><i class="' + (s.new_critical === 0 ? "zero" : "") + '" style="height:' +
+  Math.max(2, Math.round(s.new_critical / peak * 78)) + 'px"></i><small>r' + esc(s.run) + '</small></div>').join("")
+  : '<p class="empty">No runs yet.</p>';
+if (series.length >= 2) {
+  const last2 = series.slice(-2).map(s => s.new_critical);
+  $("#convNote").textContent = last2.every(n => n === 0)
+    ? "The last two runs opened no new critical findings. The review has converged."
+    : "New critical findings are still appearing (" + last2.join(", ") + " in the last two runs). The manuscript is not converged yet — a defense date is premature.";
+} else { $("#convNote").textContent = "Convergence needs at least two council runs to be meaningful."; }
+
+/* profiles */
+const profs = DATA.profiles || [];
+$("#profiles").innerHTML = profs.map(p =>
+  '<option value="' + esc(p.slug) + '"' + (p.slug === DATA.active_profile ? " selected" : "") + '>' +
+  esc(p.institution || p.slug) + ' — ' + esc(p.citation_style || "") + '</option>').join("") +
+  '<option value="__new__">My school is not listed — build a profile</option>';
+function syncProf(){
+  const val = $("#profiles").value;
+  const p = profs.find(x => x.slug === val);
+  $("#profmeta").textContent = val === "__new__"
+    ? "Build one from your department's own guideline document. Rules without a cited source are treated as advisory and never fail your manuscript."
+    : p ? [p.institution, p.citation_style, p.discipline_family && (p.discipline_family + " reviewers"), "completeness: " + (p.completeness || "?")].filter(Boolean).join("  ·  ") : "";
+  $("#profcmd").textContent = val === "__new__" ? "Build a school profile for my department" : "/thesis-init --profile " + val;
+}
+$("#profiles").addEventListener("change", syncProf); syncProf();
+
+/* directives */
+$("#directives").innerHTML = (DATA.directives || []).map(d =>
+  '<div class="action"><p class="why"><strong>' + esc(d.id) + ' — ' + esc(d.name) + '</strong>' +
+  (d.scope ? ' <span class="det">(' + esc(d.scope) + ')</span>' : '') + '</p>' +
+  '<p style="margin:0;font-size:.9rem">' + esc(d.directive) + '</p></div>').join("")
+  || '<p class="empty">None recorded. When you decide something about your own thesis, record it and the council stops arguing with you about it.</p>';
+
+/* copy */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button.copy"); if (!b) return;
+  const t = document.getElementById(b.dataset.for); if (!t) return;
+  const done = () => { const o = b.textContent; b.textContent = "Copied"; setTimeout(() => b.textContent = o, 1400); };
+  if (navigator.clipboard) { navigator.clipboard.writeText(t.textContent).then(done, done); }
+  else { const r = document.createRange(); r.selectNode(t); getSelection().removeAllRanges(); getSelection().addRange(r); try { document.execCommand("copy"); } catch (_) {} done(); }
+});
+</script>
+
+<!--
+DATA SHAPE — replace __THESIS_DATA__ with an object of this form.
+
+{
+  "title": "Thesis Control Panel",
+  "generated": "2026-08-22 14:30",
+  "author": "…", "degree": "…", "institution": "…",
+  "document_type": "full study" | "proposal",
+  "version": "v04",
+  "phase_index": 4,                       // 0-7, indexes PHASES above
+  "active_profile": "uplb-ceat-7th",
+  "gate": [ {"label":"Zero open critical findings","pass":false,"detail":"3 open"} , … ],
+  "next_actions": [ {"label":"…","why":"…","command":"/council standard","cost":"…"} , … ],
+  "author_actions": [ {"id":"F-0021","age_cycles":3,"location":"…","action":"…","quote":"…"} , … ],
+  "findings": [ {"id":"F-0042","severity":"CRITICAL","seat":"statistics-judge",
+                 "location":"…","finding":"…","quote":"…","status":"open"} , … ],
+  "convergence": [ {"run":1,"new_critical":18}, {"run":2,"new_critical":6}, … ],
+  "profiles": [ {"slug":"uplb-ceat-7th","institution":"…","citation_style":"APA 7",
+                 "discipline_family":"stem","completeness":"reference"} , … ],
+  "directives": [ {"id":"D-001","name":"…","scope":"global","directive":"…"} , … ]
+}
+-->
+</body>
+</html>
