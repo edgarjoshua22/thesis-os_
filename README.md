@@ -2,7 +2,7 @@
 
 ![Thesis OS demo](docs/demo/thesis-os-demo.gif)
 
-[Watch the 20-second demo (MP4)](docs/demo/thesis-os-demo.mp4) · demo uses sample content
+[Watch the 27-second demo (MP4)](docs/demo/thesis-os-demo.mp4) · demo uses sample content
 
 **An agentic operating system for writing, reviewing, and defending a thesis.**
 
